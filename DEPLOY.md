@@ -23,46 +23,114 @@ MySQL. The same idea works on any cPanel host.
 
 ---
 
-## Option 1: Free hosting (InfinityFree)
+## Option 1: Free hosting (InfinityFree) — full walkthrough
 
-### 1. Create the account
-1. Go to <https://infinityfree.com> and sign up.
-2. Create a hosting account and choose a free subdomain
-   (for example `jorizmac.infinityfreeapp.com`).
-3. Open the control panel and note the **MySQL host name** (it is usually
-   something like `sqlXXX.infinityfree.com`, **not** `localhost`).
+You need:
 
-### 2. Create the database
+- A free InfinityFree account
+- The project files (a ZIP of this folder, without `.git`)
+- About 20–30 minutes
+
+### Step 1: Create the InfinityFree account
+
+1. Go to <https://www.infinityfree.com>.
+2. Click **Sign Up** and register with your email (or Google/GitHub).
+3. Verify your email if they ask.
+4. Log in to the client area at <https://dash.infinityfree.com>.
+
+### Step 2: Create a hosting account
+
+1. In the client area, click **Create Account** (or **New Account**).
+2. Choose the **free subdomain** option.
+3. Pick a name, for example `jorizmac`.
+   Your site will be at `https://jorizmac.infinityfreeapp.com`.
+   If the name is taken, add numbers (`jorizmac2026`).
+4. Choose a password for the hosting account and save it somewhere safe.
+5. Click **Create Account**.
+6. Wait until the account status becomes **Active**. This can take a few
+   minutes (sometimes longer). You will get an email when it is ready.
+
+### Step 3: Open the control panel
+
+1. In the client area, click **Manage** next to your account.
+2. Click **Control Panel**.
+3. The control panel has the tools you need: **File Manager**,
+   **MySQL Databases**, **phpMyAdmin**, **FTP Accounts**, and PHP settings.
+
+### Step 4: Create the MySQL database
+
 1. In the control panel, open **MySQL Databases**.
-2. Create a database, for example `jorizmac`.
-3. Note the full values:
-   - Database name (often `if0_12345678_jorizmac`)
-   - Database user (often `if0_12345678`)
-   - Database password
-   - Database host
+2. Create a database named `jorizmac` (or any name you like).
+3. InfinityFree will show something like:
 
-### 3. Import the tables
-1. Open **phpMyAdmin** from the control panel.
-2. Select the database you created.
-3. Go to **Import** and upload `database/hosting.sql` from this repo.
-4. Click **Go**.
+   | Setting | Example value |
+   |---|---|
+   | Database name | `if0_12345678_jorizmac` |
+   | Database user | `if0_12345678` |
+   | Database password | the password you set |
+   | Database host | `sqlXXX.infinityfree.com` |
 
-`hosting.sql` is the same as `schema.sql` but without `CREATE DATABASE` /
-`USE`, so it works on shared hosting.
+4. **Write these down exactly.** The database name and username usually have
+   the `if0_...` prefix, and the host is **not** `localhost`.
+5. If the panel asks you to assign a user to the database, assign the user
+   with **All Privileges**.
 
-### 4. Upload the site files
-Upload everything **inside** this project folder to the host's web root
-(`htdocs` on InfinityFree, `public_html` on most cPanel hosts).
+### Step 5: Import the database tables
+
+1. In the control panel, open **phpMyAdmin**.
+2. In the left sidebar, click the database you created
+   (`if0_12345678_jorizmac`).
+3. Click the **Import** tab.
+4. Click **Choose File** and select `database/hosting.sql` from this project.
+5. Leave the other options at their defaults and click **Go**.
+6. You should see “Import has been successfully finished”. The tables
+   `users`, `pcs`, `reservations`, and `topups` will be created, with the
+   default admin and 50 PCs.
+
+> Use `hosting.sql`, **not** `schema.sql`. `hosting.sql` does not run
+> `CREATE DATABASE` or `USE`, which shared hosting blocks.
+
+### Step 6: Upload the site files
+
+There are two ways. File Manager is easier.
+
+#### Way A: File Manager (recommended)
+
+1. In the control panel, open **File Manager**.
+2. Open the **`htdocs`** folder. This is your website root.
+3. Delete the default `index.html` / placeholder file if one exists.
+4. Click **Upload**, choose your project ZIP, and wait for it to finish.
+5. Right-click the uploaded ZIP and choose **Extract**.
+6. Make sure the site files are **directly inside `htdocs`**:
+   - `htdocs/index.php`
+   - `htdocs/login.php`
+   - `htdocs/config/config.php`
+   - `htdocs/assets/...`
+7. If extraction created a folder like `htdocs/webdev1/`, open it, select
+   everything, and **Move** it up into `htdocs`.
+8. Delete the ZIP file after extracting.
 
 Do **not** upload the `.git` folder.
 
-Ways to upload:
-- **File Manager** in the control panel → Upload a ZIP → Extract.
-- **FTP** with FileZilla using the FTP details from the control panel.
+#### Way B: FTP with FileZilla
 
-### 5. Edit the database settings on the server
-Edit `config/config.php` **on the hosting server** and set the values from
-step 2:
+1. In the control panel, open **FTP Accounts** and note:
+   - FTP host (for example `ftpupload.net`)
+   - FTP username (`if0_...`)
+   - FTP password
+   - Port `21`
+2. Open FileZilla and connect with those details.
+3. On the right side, open the `htdocs` folder.
+4. Drag the project files from your computer into `htdocs`.
+5. Wait until all files finish uploading.
+
+### Step 7: Edit the database settings on the server
+
+Now put the Step 4 values into `config/config.php` **on the server**:
+
+1. In **File Manager**, open `htdocs/config`.
+2. Right-click `config.php` → **Edit**.
+3. Change these lines:
 
 ```php
 define('DB_HOST', 'sqlXXX.infinityfree.com');
@@ -72,15 +140,84 @@ define('DB_USER', 'if0_12345678');
 define('DB_PASS', 'your-database-password');
 ```
 
-Do not commit these real credentials to GitHub.
+4. Save the file.
 
-### 6. Finish setup
-1. Open your site URL.
-2. Log in as `admin` / `admin123`.
-3. **Change the admin password immediately.**
-4. **Delete `install.php`** from the server. It only works on localhost, but
-   removing it is still safer.
-5. Test registration, admin approval, top-up, and PC reservation.
+If File Manager's editor is awkward, edit `config.php` locally, upload it to
+`htdocs/config/`, and choose **Overwrite**.
+
+> Never commit these real credentials to GitHub.
+
+### Step 8: Check the PHP version
+
+1. In the control panel, find **PHP Configuration** / **Select PHP Version**.
+2. Choose **PHP 8.2** or **PHP 8.3** (this project needs PHP 8.1+).
+3. Save.
+
+### Step 9: Open the site and finish setup
+
+1. Visit `https://your-subdomain.infinityfreeapp.com`.
+2. If you see the JorizMac landing page, the upload worked.
+3. Log in with:
+   - Username: `admin`
+   - Password: `admin123`
+4. **Change the admin password immediately** in the admin panel.
+5. In File Manager, **delete `install.php`** from `htdocs`. (It already
+   refuses to run from non-localhost addresses, but deleting it is safer.)
+6. Test:
+   - Register a new player.
+   - Approve them in the admin panel.
+   - Log in as that player.
+   - Try a top-up and a PC reservation.
+
+### Step 10: Optional — enable free HTTPS
+
+1. In the control panel, look for **SSL Certificates** / **Free SSL**.
+2. Add your subdomain and follow the prompts.
+3. Wait for the certificate to be issued, then open the site with `https://`.
+
+If the host does not offer SSL, put the site behind **Cloudflare** (free plan)
+and enable “Flexible” SSL.
+
+### Common InfinityFree problems
+
+**"Database connection failed"**
+- `DB_HOST` must be the `sqlXXX.infinityfree.com` value, not `localhost`.
+- Database name and username usually need the `if0_...` prefix.
+- Re-check the password (no extra spaces).
+
+**"Access denied for user ..."**
+- The database user is not assigned to the database. In **MySQL Databases**,
+  assign the user with **All Privileges**.
+
+**The page is blank or shows a 500 error**
+- Check the control panel's **Error Logs**.
+- Make sure PHP is 8.1 or newer.
+- Make sure `config/config.php` has no syntax errors (missing quote/semicolon).
+
+**404 Not Found**
+- `index.php` is not directly inside `htdocs`. Move the files up one level.
+
+**CSS, JS, or images are missing**
+- Upload the whole `assets/` folder and keep the same folder structure.
+
+**"The installer can only be opened from localhost"**
+- That is expected on the live site. Use phpMyAdmin to import the database,
+  then delete `install.php`.
+
+**The site does not load right after creating the account**
+- Wait a few minutes for DNS/account activation, then refresh.
+
+### InfinityFree free-plan limits
+
+- About 5 GB disk space.
+- Daily hit/CPU limits; the site may be throttled on very busy days.
+- No outgoing email (`mail()` is disabled) — this project does not need it.
+- No built-in cron — this project does not need it.
+- One free subdomain per account; custom domains are possible but need
+  nameserver changes.
+
+For a class demo these limits are fine. For a long-term public site, paid
+cPanel hosting is more reliable.
 
 ---
 
