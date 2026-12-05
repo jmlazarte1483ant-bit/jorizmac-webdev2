@@ -1,0 +1,3 @@
+# Keep database files internal to PHP. Import database/schema.sql via
+# phpMyAdmin or install.php instead of downloading it over HTTP.
+Require all denied

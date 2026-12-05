@@ -1,0 +1,2 @@
+# Configuration and bootstrap files are included by PHP only.
+Require all denied
