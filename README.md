@@ -54,6 +54,16 @@ define('DB_USER', 'root');
 define('DB_PASS', '');
 ```
 
+## Put the site online
+
+**GitHub Pages cannot host this project** because it only serves static files.
+This site needs PHP and MySQL, so the live site must run on a PHP host
+(InfinityFree, cPanel, Render, etc.). GitHub is only used to store and share
+the code.
+
+See **[DEPLOY.md](DEPLOY.md)** for step-by-step hosting instructions,
+including importing `database/hosting.sql` on shared hosting.
+
 ## How the approval flow works
 
 1. Player submits `register.php`.
@@ -97,8 +107,11 @@ webdev1/
 │   └── reserve.php         POST – reserve a PC for 1 hour
 │
 ├── database/
-│   ├── schema.sql          Import this in phpMyAdmin
+│   ├── schema.sql          Import in phpMyAdmin on localhost (creates DB)
+│   ├── hosting.sql         Import on shared hosting (DB already created)
 │   └── .htaccess           Blocks HTTP access to SQL files
+│
+├── DEPLOY.md               How to put the site online
 │
 └── assets/
     ├── css/style.css
